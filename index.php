@@ -1,12 +1,13 @@
 ﻿<?php
 // Buku tamu (aplikasi acuan P5 sampai Tugas Besar): PHP + PDO + PostgreSQL.
 // Konfigurasi dari environment variable DATABASE_URL (P5 slide 24).
-const PEMILIK = "24161562035 - Syamrotul Fuat";
+const PEMILIK = "Kelompok 04 - Sistem Informasi desa";
 const VERSI = "2.0"; // dinaikkan saat rolling update (P8)
 // DATABASE_URL = postgresql://user:pass@host:5432/db?sslmode=require
 
 
-function db(int $timeout = 5): PDO {
+function db(int $timeout = 5): PDO
+{
     $u = parse_url(getenv("DATABASE_URL"));
     parse_str($u["query"] ?? "", $q);
     $dsn = sprintf(
@@ -31,7 +32,8 @@ function db(int $timeout = 5): PDO {
     return $pdo;
 }
 
-function json(array $data, int $code = 200): void {
+function json(array $data, int $code = 200): void
+{
     http_response_code($code);
     header("Content-Type: application/json");
     echo json_encode($data);
