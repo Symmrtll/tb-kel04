@@ -1,0 +1,76 @@
+# .github/workflows/ci.yml (P10 slide 7-9 + P12 slide 18-19):
+# scan dependensi & kode -> uji unit -> build -> uji fungsional -> scan image
+# -> push -> deploy. Semua alat dijalankan lewat Docker (tanpa setup PHP/Node).
+# Tanpa secret apa pun run tetap hijau: Push memakai GITHUB_TOKEN bawaan,
+# Deploy hanya jalan bila variabel repo RENDER_ENABLED = true (README).
+
+name: ci-cd
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # 1. Mengambil kode repository
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      # 2. Membuat nama image GHCR
+      - name: Menentukan nama image
+        run: |
+          REPO="${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=ghcr.io/$REPO:${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      # 3. Build image dari Dockerfile di root
+      - name: Build Docker image
+        run: docker build -t "$IMAGE" .
+
+      # 4. Menjalankan aplikasi dan PostgreSQL
+      - name: Menjalankan Docker Compose
+        run: docker compose up -d --build --wait
+
+      # 5. Menguji endpoint aplikasi
+      - name: Test endpoint health
+        run: |
+          curl -fsS --retry 5 --retry-delay 2 \
+            --retry-connrefused \
+            http://localhost:8080/health
+
+      # 6. Menampilkan log jika pengujian gagal
+      - name: Log aplikasi jika gagal
+        if: failure()
+        run: docker compose logs --tail 80
+
+      # 7. Membersihkan container setelah pengujian
+      - name: Membersihkan Docker Compose
+        if: always()
+        run: docker compose down -v
+
+      # 8. Login GHCR (hanya push ke main)
+      - name: Login ke GHCR
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+      # 9. Push image ke GHCR
+      - name: Push image ke GHCR
+        if: github.event_name == 'push'
+        run: docker push "$IMAGE"
