@@ -1,8 +1,9 @@
 # .github/workflows/ci.yml (P10 slide 7-9 + P12 slide 18-19):
-# scan dependensi & kode -> uji unit -> build -> uji fungsional -> scan image
-# -> push -> deploy. Semua alat dijalankan lewat Docker (tanpa setup PHP/Node).
-# Tanpa secret apa pun run tetap hijau: Push memakai GITHUB_TOKEN bawaan,
-# Deploy hanya jalan bila variabel repo RENDER_ENABLED = true (README).
+# Build image -> test endpoint health -> push image ke GHCR.
+# Semua alat dijalankan melalui Docker tanpa setup PHP/Node.
+# Push menggunakan GITHUB_TOKEN bawaan GitHub Actions.
+# Push image hanya berjalan ketika workflow dipicu oleh push ke main.
+# Deploy akan ditambahkan melalui PR terpisah.
 
 name: ci-cd
 
