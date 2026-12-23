@@ -1,0 +1,33 @@
+
+# .github/dependabot.yml
+# P12: Pemeriksaan dan pembaruan dependensi otomatis
+
+version: 2
+
+updates:
+  # Memeriksa dependensi PHP / Composer
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      composer-minor:
+        update-types: ["minor", "patch"]
+
+  # Memeriksa image dasar pada Dockerfile
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+
+  # Memeriksa versi GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
