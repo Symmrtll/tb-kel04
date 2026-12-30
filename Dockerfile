@@ -6,7 +6,7 @@ RUN composer install --no-dev --no-interaction \
     --prefer-dist --optimize-autoloader
 
 # tahap 2: image akhir yang dijalankan
-FROM php:8.4-apache
+FROM php:8.5-apache
 # konfigurasi PHP produksi: error tidak tampil ke pengguna, dicatat ke log
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 # ekstensi PostgreSQL untuk PDO
